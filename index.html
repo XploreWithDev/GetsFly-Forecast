@@ -1,0 +1,2248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GetsFly Forecast | Ultimate Business Profit Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-light: #3b82f6;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #94a3b8;
+            --gray-light: #e2e8f0;
+            --border-radius: 10px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s ease;
+            --glow: 0 0 10px rgba(37, 99, 235, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            transition: var(--transition);
+        }
+
+        body.dark-mode {
+            background-color: var(--darker);
+            color: var(--light);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .logo-text {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo-tagline {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Language Switcher */
+        .language-switcher {
+            display: flex;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 5px;
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .lang-btn.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--success), var(--info));
+        }
+
+        .dark-mode .card {
+            background: var(--dark);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dark-mode .card-title {
+            color: var(--primary-light);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--secondary);
+        }
+
+        .dark-mode label {
+            color: var(--gray);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .dark-mode input, .dark-mode select, .dark-mode textarea {
+            background: var(--darker);
+            border-color: var(--dark);
+            color: var(--light);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Button Styles */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-block {
+            display: block;
+            width: 100%;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+        }
+
+        .btn-info {
+            background: var(--info);
+        }
+
+        .btn-info:hover {
+            background: #0891b2;
+        }
+
+        /* Results Section */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .result-item {
+            background: var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .dark-mode .result-item {
+            background: var(--dark);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            margin-bottom: 5px;
+        }
+
+        .dark-mode .result-label {
+            color: var(--gray);
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .profit-positive {
+            color: var(--success);
+        }
+
+        .profit-negative {
+            color: var(--danger);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            height: 300px;
+            margin-top: 25px;
+        }
+
+        /* Products Table */
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .products-table th, .products-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .dark-mode .products-table th, .dark-mode .products-table td {
+            border-color: var(--dark);
+        }
+
+        .products-table th {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .dark-mode .products-table th {
+            color: var(--gray);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--gray-light);
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dark-mode .tabs {
+            border-color: var(--dark);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .dark-mode .tab.active {
+            color: var(--primary-light);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+        }
+
+        .dark-mode footer {
+            background: #0a0f1c;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer-section h3 {
+            margin-bottom: 15px;
+            color: var(--primary-light);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 8px;
+        }
+
+        .footer-links a {
+            color: var(--gray);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-links a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--gray);
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        /* Mobile Sticky Button */
+        .mobile-sticky-btn {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 15px;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            display: none;
+            z-index: 100;
+        }
+
+        .dark-mode .mobile-sticky-btn {
+            background: var(--dark);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-sticky-btn {
+                display: block;
+            }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            color: var(--secondary);
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--dark);
+            color: white;
+            text-align: center;
+            border-radius: var(--border-radius);
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Business Tips */
+        .tips-container {
+            background: var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .dark-mode .tips-container {
+            background: var(--dark);
+        }
+
+        .tip-item {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .dark-mode .tip-item {
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .tip-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Alert Styles */
+        .alert {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid var(--success);
+            color: var(--success);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-left: 4px solid var(--warning);
+            color: var(--warning);
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 4px solid var(--danger);
+            color: var(--danger);
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dashboard-card {
+            background: var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .dark-mode .dashboard-card {
+            background: var(--dark);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .dashboard-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .dashboard-label {
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .dark-mode .dashboard-label {
+            color: var(--gray);
+        }
+
+        /* Voice Input */
+        .voice-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .voice-btn {
+            background: var(--info);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .voice-btn.listening {
+            background: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        /* Scenario Cards */
+        .scenario-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .scenario-card {
+            background: var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .dark-mode .scenario-card {
+            background: var(--dark);
+        }
+
+        .scenario-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .scenario-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .dark-mode .scenario-title {
+            color: var(--primary-light);
+        }
+
+        /* Supplier Comparison */
+        .supplier-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .supplier-table th, .supplier-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .dark-mode .supplier-table th, .dark-mode .supplier-table td {
+            border-color: var(--dark);
+        }
+
+        .supplier-table th {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .dark-mode .supplier-table th {
+            color: var(--gray);
+        }
+
+        /* Festival Calendar */
+        .festival-calendar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .festival-card {
+            background: var(--gray-light);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .dark-mode .festival-card {
+            background: var(--dark);
+        }
+
+        .festival-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .festival-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .festival-date {
+            font-size: 0.9rem;
+            color: var(--secondary);
+        }
+
+        .dark-mode .festival-date {
+            color: var(--gray);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 10px;
+            background: var(--gray-light);
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .dark-mode .progress-bar {
+            background: var(--dark);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        /* Glow Effects */
+        .glow-primary {
+            box-shadow: 0 0 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .glow-success {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .glow-warning {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .glow-danger {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" style="position:fixed;top:0;left:0;width:100%;height:100%;background:var(--primary);display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;z-index:9999;">
+        <div style="font-size:3rem;margin-bottom:20px;animation: pulse 2s infinite;"><i class="fas fa-chart-line"></i></div>
+        <h1 style="font-size:2.5rem;margin-bottom:10px;">GetsFly Forecast</h1>
+        <p style="margin-bottom:30px;text-align:center;">Smart Profit Planning Made Simple</p>
+        <div class="loading"></div>
+    </div>
+
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div>
+                        <div class="logo-text">GetsFly Forecast</div>
+                        <div class="logo-tagline" data-en="Smart Profit Planning Made Simple" data-ta="எளிதில் லாபம் கணக்கிடுங்கள்">Smart Profit Planning Made Simple</div>
+                    </div>
+                </div>
+                <div class="header-controls">
+                    <div class="language-switcher">
+                        <button class="lang-btn active" id="lang-en">EN</button>
+                        <button class="lang-btn" id="lang-ta">தமிழ்</button>
+                    </div>
+                    <button class="theme-toggle" id="theme-toggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard Overview -->
+        <div class="card">
+            <h2 class="card-title">
+                <i class="fas fa-tachometer-alt"></i>
+                <span data-en="Business Dashboard" data-ta="வணிக டாஷ்போர்டு">Business Dashboard</span>
+            </h2>
+            
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="dashboard-label" data-en="Total Revenue" data-ta="மொத்த வருவாய்">Total Revenue</div>
+                    <div class="dashboard-value" id="dashboard-revenue">₹0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="revenue-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="dashboard-label" data-en="Total Profit" data-ta="மொத்த லாபம்">Total Profit</div>
+                    <div class="dashboard-value profit-positive" id="dashboard-profit">₹0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="profit-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="dashboard-label" data-en="Profit Margin" data-ta="லாப விகிதம்">Profit Margin</div>
+                    <div class="dashboard-value" id="dashboard-margin">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="margin-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+                
+                <div class="dashboard-card">
+                    <div class="dashboard-label" data-en="ROI" data-ta="முதலீட்டு வருவாய்">ROI</div>
+                    <div class="dashboard-value" id="dashboard-roi">0%</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="roi-progress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-calculator"></i>
+                    <span data-en="Advanced Profit Calculator" data-ta="மேம்பட்ட லாப கால்குலேட்டர்">Advanced Profit Calculator</span>
+                </h2>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="basic">Basic</div>
+                    <div class="tab" data-tab="advanced">Advanced</div>
+                    <div class="tab" data-tab="target">Target Profit</div>
+                    <div class="tab" data-tab="scenario">Scenario Analysis</div>
+                    <div class="tab" data-tab="supplier">Supplier Comparison</div>
+                </div>
+                
+                <div class="tab-content active" id="basic-tab">
+                    <div class="form-group">
+                        <label for="product-name">
+                            <span data-en="Product Name" data-ta="பொருளின் பெயர்">Product Name</span>
+                        </label>
+                        <input type="text" id="product-name" placeholder="E.g., Cotton Shirt">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cost">
+                                <span data-en="Cost per Item" data-ta="ஒரு பொருளின் விலை">Cost per Item</span>
+                            </label>
+                            <div style="display:flex;">
+                                <select id="currency" style="width:80px;border-radius:var(--border-radius) 0 0 var(--border-radius);border-right:none;">
+                                    <option value="INR">₹ INR</option>
+                                    <option value="USD">$ USD</option>
+                                    <option value="EUR">€ EUR</option>
+                                    <option value="GBP">£ GBP</option>
+                                </select>
+                                <input type="number" id="cost" placeholder="0.00" style="border-radius:0 var(--border-radius) var(--border-radius) 0;">
+                            </div>
+                            <div class="voice-input">
+                                <button class="voice-btn" id="voice-cost" data-target="cost">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                                <span data-en="Voice Input" data-ta="குரல் உள்ளீடு">Voice Input</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="price">
+                                <span data-en="Selling Price" data-ta="விற்பனை விலை">Selling Price</span>
+                            </label>
+                            <input type="number" id="price" placeholder="0.00">
+                            <div class="voice-input">
+                                <button class="voice-btn" id="voice-price" data-target="price">
+                                    <i class="fas fa-microphone"></i>
+                                </button>
+                                <span data-en="Voice Input" data-ta="குரல் உள்ளீடு">Voice Input</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quantity">
+                            <span data-en="Quantity Sold" data-ta="விற்கப்பட்ட அளவு">Quantity Sold</span>
+                        </label>
+                        <input type="number" id="quantity" placeholder="0">
+                        <div class="voice-input">
+                            <button class="voice-btn" id="voice-quantity" data-target="quantity">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <span data-en="Voice Input" data-ta="குரல் உள்ளீடு">Voice Input</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-block" id="calculate">
+                        <i class="fas fa-calculator"></i>
+                        <span data-en="Calculate Profit" data-ta="லாபத்தை கணக்கிடு">Calculate Profit</span>
+                    </button>
+                </div>
+                
+                <div class="tab-content" id="advanced-tab">
+                    <div class="form-group">
+                        <label for="gst">
+                            <span data-en="GST / Tax Rate (%)" data-ta="ஜிஎஸ்டி / வரி விகிதம் (%)">GST / Tax Rate (%)</span>
+                        </label>
+                        <input type="number" id="gst" placeholder="0" value="18">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="discount">
+                            <span data-en="Discount / Offer (%)" data-ta="தள்ளுபடி / ஆஃபர் (%)">Discount / Offer (%)</span>
+                        </label>
+                        <input type="number" id="discount" placeholder="0">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="shipping">
+                            <span data-en="Shipping / Additional Costs" data-ta="கப்பல் / கூடுதல் செலவுகள்">Shipping / Additional Costs</span>
+                        </label>
+                        <input type="number" id="shipping" placeholder="0.00">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recurring-costs">
+                            <span data-en="Monthly Recurring Costs" data-ta="மாதாந்திர மீண்டும் வரும் செலவுகள்">Monthly Recurring Costs</span>
+                        </label>
+                        <input type="number" id="recurring-costs" placeholder="0.00">
+                    </div>
+                    
+                    <button class="btn btn-block" id="calculate-advanced">
+                        <i class="fas fa-calculator"></i>
+                        <span data-en="Calculate with Advanced Options" data-ta="மேம்பட்ட விருப்பங்களுடன் கணக்கிடு">Calculate with Advanced Options</span>
+                    </button>
+                </div>
+                
+                <div class="tab-content" id="target-tab">
+                    <div class="form-group">
+                        <label for="target-profit">
+                            <span data-en="Target Profit" data-ta="இலக்கு லாபம்">Target Profit</span>
+                        </label>
+                        <input type="number" id="target-profit" placeholder="0.00">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="target-type">
+                            <span data-en="Calculate Required" data-ta="தேவையானதை கணக்கிடு">Calculate Required</span>
+                        </label>
+                        <select id="target-type">
+                            <option value="price" data-en="Selling Price" data-ta="விற்பனை விலை">Selling Price</option>
+                            <option value="quantity" data-en="Quantity to Sell" data-ta="விற்க வேண்டிய அளவு">Quantity to Sell</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-block" id="calculate-target">
+                        <i class="fas fa-bullseye"></i>
+                        <span data-en="Calculate Target" data-ta="இலக்கை கணக்கிடு">Calculate Target</span>
+                    </button>
+                </div>
+
+                <div class="tab-content" id="scenario-tab">
+                    <div class="form-group">
+                        <label for="scenario-name">
+                            <span data-en="Scenario Name" data-ta="சூழ்நிலை பெயர்">Scenario Name</span>
+                        </label>
+                        <input type="text" id="scenario-name" placeholder="E.g., 10% Price Increase">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scenario-cost-change">
+                                <span data-en="Cost Change (%)" data-ta="செலவு மாற்றம் (%)">Cost Change (%)</span>
+                            </label>
+                            <input type="number" id="scenario-cost-change" placeholder="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scenario-price-change">
+                                <span data-en="Price Change (%)" data-ta="விலை மாற்றம் (%)">Price Change (%)</span>
+                            </label>
+                            <input type="number" id="scenario-price-change" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scenario-quantity-change">
+                                <span data-en="Quantity Change (%)" data-ta="அளவு மாற்றம் (%)">Quantity Change (%)</span>
+                            </label>
+                            <input type="number" id="scenario-quantity-change" placeholder="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scenario-demand-change">
+                                <span data-en="Demand Change (%)" data-ta="தேவை மாற்றம் (%)">Demand Change (%)</span>
+                            </label>
+                            <input type="number" id="scenario-demand-change" placeholder="0">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-block" id="calculate-scenario">
+                        <i class="fas fa-chart-line"></i>
+                        <span data-en="Analyze Scenario" data-ta="சூழ்நிலையை பகுப்பாய்வு செய்">Analyze Scenario</span>
+                    </button>
+
+                    <div class="scenario-cards" id="scenario-results">
+                        <!-- Scenario results will be added here -->
+                    </div>
+                </div>
+
+                <div class="tab-content" id="supplier-tab">
+                    <div class="form-group">
+                        <label for="supplier-name">
+                            <span data-en="Supplier Name" data-ta="சப்ளையர் பெயர்">Supplier Name</span>
+                        </label>
+                        <input type="text" id="supplier-name" placeholder="E.g., Local Wholesaler">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="supplier-cost">
+                                <span data-en="Cost per Item" data-ta="ஒரு பொருளின் விலை">Cost per Item</span>
+                            </label>
+                            <input type="number" id="supplier-cost" placeholder="0.00">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supplier-quality">
+                                <span data-en="Quality Rating (1-5)" data-ta="தர மதிப்பீடு (1-5)">Quality Rating (1-5)</span>
+                            </label>
+                            <input type="number" id="supplier-quality" min="1" max="5" placeholder="5">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="supplier-delivery">
+                                <span data-en="Delivery Time (Days)" data-ta="டெலிவரி நேரம் (நாட்கள்)">Delivery Time (Days)</span>
+                            </label>
+                            <input type="number" id="supplier-delivery" placeholder="0">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="supplier-moq">
+                                <span data-en="Minimum Order Quantity" data-ta="குறைந்தபட்ச ஆர்டர் அளவு">Minimum Order Quantity</span>
+                            </label>
+                            <input type="number" id="supplier-moq" placeholder="0">
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-block" id="add-supplier">
+                        <i class="fas fa-plus"></i>
+                        <span data-en="Add Supplier" data-ta="சப்ளையரை சேர்">Add Supplier</span>
+                    </button>
+
+                    <div class="supplier-table-container" id="supplier-table-container">
+                        <h3 style="margin:20px 0 10px;" data-en="Supplier Comparison" data-ta="சப்ளையர் ஒப்பீடு">Supplier Comparison</h3>
+                        <table class="supplier-table">
+                            <thead>
+                                <tr>
+                                    <th data-en="Supplier" data-ta="சப்ளையர்">Supplier</th>
+                                    <th data-en="Cost" data-ta="செலவு">Cost</th>
+                                    <th data-en="Quality" data-ta="தரம்">Quality</th>
+                                    <th data-en="Delivery" data-ta="டெலிவரி">Delivery</th>
+                                    <th data-en="MOQ" data-ta="குறைந்தபட்சம்">MOQ</th>
+                                    <th data-en="Score" data-ta="மதிப்பெண்">Score</th>
+                                    <th data-en="Actions" data-ta="செயல்கள்">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supplier-table-body">
+                                <!-- Suppliers will be added here dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="results-grid fade-in hidden" id="results">
+                    <div class="result-item">
+                        <div class="result-label" data-en="Total Cost" data-ta="மொத்த செலவு">Total Cost</div>
+                        <div class="result-value" id="total-cost">₹0</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label" data-en="Total Revenue" data-ta="மொத்த வருவாய்">Total Revenue</div>
+                        <div class="result-value" id="total-revenue">₹0</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label" data-en="Profit" data-ta="லாபம்">Profit</div>
+                        <div class="result-value" id="profit">₹0</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label" data-en="Profit Margin" data-ta="லாப விகிதம்">Profit Margin</div>
+                        <div class="result-value" id="profit-margin">0%</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label" data-en="ROI" data-ta="முதலீட்டு வருவாய்">ROI</div>
+                        <div class="result-value" id="roi">0%</div>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div class="result-label" data-en="Break-Even" data-ta="முதலீட்டு மீட்பு">Break-Even</div>
+                        <div class="result-value" id="break-even">0</div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" id="add-product">
+                        <i class="fas fa-plus"></i>
+                        <span data-en="Add Product" data-ta="பொருளை சேர்">Add Product</span>
+                    </button>
+                    <button class="btn btn-secondary" id="save-calculation">
+                        <i class="fas fa-save"></i>
+                        <span data-en="Save" data-ta="சேமி">Save</span>
+                    </button>
+                    <button class="btn btn-secondary" id="download-csv">
+                        <i class="fas fa-download"></i>
+                        <span data-en="Export" data-ta="ஏற்றுமதி">Export</span>
+                    </button>
+                    <button class="btn btn-info" id="share-results">
+                        <i class="fas fa-share-alt"></i>
+                        <span data-en="Share" data-ta="பகிர்">Share</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-chart-bar"></i>
+                    <span data-en="Analytics & Visualization" data-ta="பகுப்பாய்வு & காட்சிப்படுத்தல்">Analytics & Visualization</span>
+                </h2>
+                
+                <div class="tabs">
+                    <div class="tab active" data-chart="bar">Bar Chart</div>
+                    <div class="tab" data-chart="pie">Pie Chart</div>
+                    <div class="tab" data-chart="line">Trends</div>
+                    <div class="tab" data-chart="forecast">Forecast</div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="profitChart"></canvas>
+                </div>
+                
+                <div class="products-table-container" id="products-table-container">
+                    <h3 style="margin:20px 0 10px;" data-en="Product Summary" data-ta="பொருள் சுருக்கம்">Product Summary</h3>
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th data-en="Product" data-ta="பொருள்">Product</th>
+                                <th data-en="Cost" data-ta="செலவு">Cost</th>
+                                <th data-en="Price" data-ta="விலை">Price</th>
+                                <th data-en="Qty" data-ta="அளவு">Qty</th>
+                                <th data-en="Profit" data-ta="லாபம்">Profit</th>
+                                <th data-en="Margin" data-ta="விகிதம்">Margin</th>
+                                <th data-en="Actions" data-ta="செயல்கள்">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="products-table-body">
+                            <!-- Products will be added here dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Local Market Insights -->
+        <div class="card">
+            <h2 class="card-title">
+                <i class="fas fa-map-marker-alt"></i>
+                <span data-en="Tamil Nadu Market Insights" data-ta="தமிழ்நாடு சந்தை பகுப்பாய்வுகள்">Tamil Nadu Market Insights</span>
+            </h2>
+            
+            <div class="tabs">
+                <div class="tab active" data-insight="festivals">Festival Calendar</div>
+                <div class="tab" data-insight="prices">Price Trends</div>
+                <div class="tab" data-insight="suppliers">Local Suppliers</div>
+                <div class="tab" data-insight="schemes">Govt Schemes</div>
+            </div>
+            
+            <div class="tab-content active" id="festivals-tab">
+                <div class="festival-calendar">
+                    <div class="festival-card">
+                        <div class="festival-name" data-en="Pongal" data-ta="பொங்கல்">Pongal</div>
+                        <div class="festival-date">Jan 14-17</div>
+                        <div class="result-label" data-en="Demand Increase: 40%" data-ta="தேவை அதிகரிப்பு: 40%">Demand Increase: 40%</div>
+                    </div>
+                    <div class="festival-card">
+                        <div class="festival-name" data-en="Tamil New Year" data-ta="தமிழ்ப் புத்தாண்டு">Tamil New Year</div>
+                        <div class="festival-date">Apr 14</div>
+                        <div class="result-label" data-en="Demand Increase: 25%" data-ta="தேவை அதிகரிப்பு: 25%">Demand Increase: 25%</div>
+                    </div>
+                    <div class="festival-card">
+                        <div class="festival-name" data-en="Diwali" data-ta="தீபாவளி">Diwali</div>
+                        <div class="festival-date">Nov 12</div>
+                        <div class="result-label" data-en="Demand Increase: 60%" data-ta="தேவை அதிகரிப்பு: 60%">Demand Increase: 60%</div>
+                    </div>
+                    <div class="festival-card">
+                        <div class="festival-name" data-en="Christmas" data-ta="கிறிஸ்துமஸ்">Christmas</div>
+                        <div class="festival-date">Dec 25</div>
+                        <div class="result-label" data-en="Demand Increase: 30%" data-ta="தேவை அதிகரிப்பு: 30%">Demand Increase: 30%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="prices-tab">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span data-en="Current price trends for common products in Tamil Nadu" data-ta="தமிழ்நாட்டில் பொதுவான பொருட்களின் தற்போதைய விலை போக்குகள்">Current price trends for common products in Tamil Nadu</span>
+                </div>
+                
+                <div class="products-table">
+                    <thead>
+                        <tr>
+                            <th data-en="Product" data-ta="பொருள்">Product</th>
+                            <th data-en="Current Price" data-ta="தற்போதைய விலை">Current Price</th>
+                            <th data-en="Trend" data-ta="போக்கு">Trend</th>
+                            <th data-en="Change" data-ta="மாற்றம்">Change</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-en="Rice (1kg)" data-ta="அரிசி (1கிலோ)">Rice (1kg)</td>
+                            <td>₹60</td>
+                            <td><i class="fas fa-arrow-up" style="color:var(--danger);"></i></td>
+                            <td style="color:var(--danger);">+5%</td>
+                        </tr>
+                        <tr>
+                            <td data-en="Cotton Shirt" data-ta="பருத்தி சட்டை">Cotton Shirt</td>
+                            <td>₹450</td>
+                            <td><i class="fas fa-arrow-down" style="color:var(--success);"></i></td>
+                            <td style="color:var(--success);">-3%</td>
+                        </tr>
+                        <tr>
+                            <td data-en="Mobile Phone" data-ta="மொபைல் போன்">Mobile Phone</td>
+                            <td>₹15,000</td>
+                            <td><i class="fas fa-minus" style="color:var(--secondary);"></i></td>
+                            <td style="color:var(--secondary);">0%</td>
+                        </tr>
+                        <tr>
+                            <td data-en="Gold (1g)" data-ta="தங்கம் (1கிராம்)">Gold (1g)</td>
+                            <td>₹5,800</td>
+                            <td><i class="fas fa-arrow-up" style="color:var(--danger);"></i></td>
+                            <td style="color:var(--danger);">+2%</td>
+                        </tr>
+                    </tbody>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="suppliers-tab">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span data-en="Verified local suppliers in Tamil Nadu" data-ta="தமிழ்நாட்டில் சரிபார்க்கப்பட்ட உள்ளூர் சப்ளையர்கள்">Verified local suppliers in Tamil Nadu</span>
+                </div>
+                
+                <div class="products-table">
+                    <thead>
+                        <tr>
+                            <th data-en="Supplier" data-ta="சப்ளையர்">Supplier</th>
+                            <th data-en="Product" data-ta="பொருள்">Product</th>
+                            <th data-en="Location" data-ta="இடம்">Location</th>
+                            <th data-en="Rating" data-ta="மதிப்பீடு">Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td data-en="Chennai Textiles" data-ta="சென்னை டெக்ஸ்டைல்ஸ்">Chennai Textiles</td>
+                            <td data-en="Cotton Materials" data-ta="பருத்தி பொருட்கள்">Cotton Materials</td>
+                            <td data-en="Chennai" data-ta="சென்னை">Chennai</td>
+                            <td>★★★★☆</td>
+                        </tr>
+                        <tr>
+                            <td data-en="Coimbatore Rice Mill" data-ta="கோயம்புத்தூர் அரிசி ஆலை">Coimbatore Rice Mill</td>
+                            <td data-en="Rice & Grains" data-ta="அரிசி & தானியங்கள்">Rice & Grains</td>
+                            <td data-en="Coimbatore" data-ta="கோயம்புத்தூர்">Coimbatore</td>
+                            <td>★★★★★</td>
+                        </tr>
+                        <tr>
+                            <td data-en="Madurai Spices" data-ta="மதுரை மசாலாப் பொருட்கள்">Madurai Spices</td>
+                            <td data-en="Spices & Masalas" data-ta="மசாலாப் பொருட்கள்">Spices & Masalas</td>
+                            <td data-en="Madurai" data-ta="மதுரை">Madurai</td>
+                            <td>★★★★☆</td>
+                        </tr>
+                    </tbody>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="schemes-tab">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span data-en="Government schemes for small businesses in Tamil Nadu" data-ta="தமிழ்நாட்டில் சிறு வணிகங்களுக்கான அரசு திட்டங்கள்">Government schemes for small businesses in Tamil Nadu</span>
+                </div>
+                
+                <div class="tips-container">
+                    <div class="tip-item">
+                        <strong data-en="Chief Minister's Entrepreneurship Scheme:" data-ta="முதல்வர் தொழில் முனைவோர் திட்டம்:">Chief Minister's Entrepreneurship Scheme:</strong>
+                        <span data-en="Subsidy up to 50% for new entrepreneurs" data-ta="புதிய தொழில் முனைவோருக்கு 50% வரை மானியம்">Subsidy up to 50% for new entrepreneurs</span>
+                    </div>
+                    <div class="tip-item">
+                        <strong data-en="MSME Loan Scheme:" data-ta="MSME கடன் திட்டம்:">MSME Loan Scheme:</strong>
+                        <span data-en="Low-interest loans for small businesses" data-ta="சிறு வணிகங்களுக்கு குறைந்த வட்டி கடன்கள்">Low-interest loans for small businesses</span>
+                    </div>
+                    <div class="tip-item">
+                        <strong data-en="Women Entrepreneurship Scheme:" data-ta="பெண் தொழில் முனைவோர் திட்டம்:">Women Entrepreneurship Scheme:</strong>
+                        <span data-en="Special benefits for women-owned businesses" data-ta="பெண்களுக்குச் சொந்தமான வணிகங்களுக்கு சிறப்பு நன்மைகள்">Special benefits for women-owned businesses</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Business Tips -->
+        <div class="card">
+            <h2 class="card-title">
+                <i class="fas fa-lightbulb"></i>
+                <span data-en="Business Optimization Tips" data-ta="வணிக மேம்பாட்டு உதவிக்குறிப்புகள்">Business Optimization Tips</span>
+            </h2>
+            
+            <div class="tips-container">
+                <div class="tip-item">
+                    <strong data-en="Pricing Strategy:" data-ta="விலை நிர்ணய உத்தி:">Pricing Strategy:</strong>
+                    <span data-en="Consider your target market and competitors when setting prices." data-ta="விலைகளை நிர்ணயிக்கும் போது உங்கள் இலக்கு சந்தை மற்றும் போட்டியாளர்களை கருத்தில் கொள்ளுங்கள்.">Consider your target market and competitors when setting prices.</span>
+                </div>
+                <div class="tip-item">
+                    <strong data-en="Cost Control:" data-ta="செலவு கட்டுப்பாடு:">Cost Control:</strong>
+                    <span data-en="Regularly review your expenses to identify areas for savings." data-ta="சேமிப்புக்கான பகுதிகளை அடையாளம் காண உங்கள் செலவுகளை தவறாமல் மதிப்பாய்வு செய்யுங்கள்.">Regularly review your expenses to identify areas for savings.</span>
+                </div>
+                <div class="tip-item">
+                    <strong data-en="Inventory Management:" data-ta="சரக்கு மேலாண்மை:">Inventory Management:</strong>
+                    <span data-en="Keep optimal stock levels to avoid overstocking or stockouts." data-ta="அதிகப்படியான சரக்கு அல்லது சரக்கு இல்லாமை தவிர்க்க உகந்த பங்கு நிலைகளை வைத்திருங்கள்.">Keep optimal stock levels to avoid overstocking or stockouts.</span>
+                </div>
+                <div class="tip-item">
+                    <strong data-en="Seasonal Planning:" data-ta="பருவகால திட்டமிடல்:">Seasonal Planning:</strong>
+                    <span data-en="Adjust your inventory and marketing based on Tamil Nadu festival seasons." data-ta="தமிழ்நாடு திருவிழா பருவங்களின் அடிப்படையில் உங்கள் சரக்கு மற்றும் மார்க்கெட்டிங் அமைக்கவும்.">Adjust your inventory and marketing based on Tamil Nadu festival seasons.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mobile-sticky-btn">
+        <button class="btn btn-block" id="mobile-calculate">
+            <i class="fas fa-calculator"></i>
+            <span data-en="Calculate Profit" data-ta="லாபத்தை கணக்கிடு">Calculate Profit</span>
+        </button>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>GetsFly Forecast</h3>
+                    <p data-en="Smart profit planning for small businesses and entrepreneurs." data-ta="சிறு வணிகங்கள் மற்றும் தொழில் முனைவோருக்கான ஸ்மார்ட் லாப திட்டமிடல்.">Smart profit planning for small businesses and entrepreneurs.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3 data-en="Quick Links" data-ta="விரைவு இணைப்புகள்">Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="#" data-en="Home" data-ta="முகப்பு">Home</a></li>
+                        <li><a href="#" data-en="Calculator" data-ta="கால்குலேட்டர்">Calculator</a></li>
+                        <li><a href="#" data-en="Market Insights" data-ta="சந்தை பகுப்பாய்வுகள்">Market Insights</a></li>
+                        <li><a href="#" data-en="Business Tips" data-ta="வணிக உதவிக்குறிப்புகள்">Business Tips</a></li>
+                        <li><a href="#" data-en="Contact" data-ta="தொடர்பு கொள்ள">Contact</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3 data-en="Connect With Us" data-ta="எங்களுடன் இணைக்க">Connect With Us</h3>
+                    <div style="display:flex;gap:15px;margin-top:15px;">
+                        <a href="#" style="color:white;font-size:1.5rem;"><i class="fab fa-whatsapp"></i></a>
+                        <a href="#" style="color:white;font-size:1.5rem;"><i class="fab fa-facebook"></i></a>
+                        <a href="#" style="color:white;font-size:1.5rem;"><i class="fab fa-twitter"></i></a>
+                        <a href="#" style="color:white;font-size:1.5rem;"><i class="fab fa-instagram"></i></a>
+                        
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p data-en="© 2023 GetsFly Forecast. All rights reserved | GetsFly Digital Marketing www.gestfly.in | " data-ta="© 2023 GetsFly Forecast. அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை ( www.GetsFly.in).">© 2023 GetsFly Forecast. All rights reserved | GetsFly Digital Marketing www.GetsFly.in </p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Wait for page to load
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                document.getElementById('loading-screen').style.display = 'none';
+            }, 1500);
+        });
+
+        // Language switching functionality
+        document.getElementById('lang-en').addEventListener('click', function() {
+            setLanguage('en');
+        });
+
+        document.getElementById('lang-ta').addEventListener('click', function() {
+            setLanguage('ta');
+        });
+
+        function setLanguage(lang) {
+            // Update active language button
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`lang-${lang}`).classList.add('active');
+            
+            // Update all text elements with data attributes
+            document.querySelectorAll('[data-en]').forEach(element => {
+                if (lang === 'en') {
+                    element.textContent = element.getAttribute('data-en');
+                } else {
+                    element.textContent = element.getAttribute('data-ta');
+                }
+            });
+            
+            // Update placeholders
+            const placeholders = {
+                'en': {
+                    'product-name': 'E.g., Cotton Shirt',
+                    'cost': '0.00',
+                    'price': '0.00',
+                    'quantity': '0',
+                    'gst': '0',
+                    'discount': '0',
+                    'shipping': '0.00',
+                    'target-profit': '0.00',
+                    'scenario-name': 'E.g., 10% Price Increase',
+                    'scenario-cost-change': '0',
+                    'scenario-price-change': '0',
+                    'scenario-quantity-change': '0',
+                    'scenario-demand-change': '0',
+                    'supplier-name': 'E.g., Local Wholesaler',
+                    'supplier-cost': '0.00',
+                    'supplier-quality': '5',
+                    'supplier-delivery': '0',
+                    'supplier-moq': '0'
+                },
+                'ta': {
+                    'product-name': 'எ.கா., பருத்தி சட்டை',
+                    'cost': '0.00',
+                    'price': '0.00',
+                    'quantity': '0',
+                    'gst': '0',
+                    'discount': '0',
+                    'shipping': '0.00',
+                    'target-profit': '0.00',
+                    'scenario-name': 'எ.கா., 10% விலை அதிகரிப்பு',
+                    'scenario-cost-change': '0',
+                    'scenario-price-change': '0',
+                    'scenario-quantity-change': '0',
+                    'scenario-demand-change': '0',
+                    'supplier-name': 'எ.கா., உள்ளூர் மொத்த விற்பனையாளர்',
+                    'supplier-cost': '0.00',
+                    'supplier-quality': '5',
+                    'supplier-delivery': '0',
+                    'supplier-moq': '0'
+                }
+            };
+            
+            Object.keys(placeholders[lang]).forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.placeholder = placeholders[lang][id];
+                }
+            });
+        }
+
+        // Theme toggle functionality
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const icon = this.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        });
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabType = this.getAttribute('data-tab') || this.getAttribute('data-chart') || this.getAttribute('data-insight');
+                
+                // Update active tab
+                this.parentElement.querySelectorAll('.tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Show corresponding content
+                if (this.getAttribute('data-tab')) {
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabType}-tab`).classList.add('active');
+                } else if (this.getAttribute('data-chart')) {
+                    updateChart(tabType);
+                } else if (this.getAttribute('data-insight')) {
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    document.getElementById(`${tabType}-tab`).classList.add('active');
+                }
+            });
+        });
+
+        // Chart initialization
+        const ctx = document.getElementById('profitChart').getContext('2d');
+        let profitChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Total Cost', 'Total Revenue', 'Profit'],
+                datasets: [{
+                    label: 'Amount',
+                    data: [0, 0, 0],
+                    backgroundColor: [
+                        'rgba(239, 68, 68, 0.7)',
+                        'rgba(59, 130, 246, 0.7)',
+                        'rgba(16, 185, 129, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(239, 68, 68, 1)',
+                        'rgba(59, 130, 246, 1)',
+                        'rgba(16, 185, 129, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    title: {
+                        display: true,
+                        text: 'Profit Analysis'
+                    }
+                }
+            }
+        });
+
+        // Update chart based on type
+        function updateChart(type) {
+            if (type === 'pie') {
+                profitChart.destroy();
+                profitChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Total Cost', 'Profit'],
+                        datasets: [{
+                            data: [0, 0],
+                            backgroundColor: [
+                                'rgba(239, 68, 68, 0.7)',
+                                'rgba(16, 185, 129, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(239, 68, 68, 1)',
+                                'rgba(16, 185, 129, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Cost vs Profit Ratio'
+                            }
+                        }
+                    }
+                });
+            } else if (type === 'line') {
+                profitChart.destroy();
+                profitChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Profit Trend',
+                            data: [0, 0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Profit Trends (Sample Data)'
+                            }
+                        }
+                    }
+                });
+                
+                // Add sample data for trends
+                const sampleData = [1200, 1900, 1500, 2200, 1800, 2500];
+                profitChart.data.datasets[0].data = sampleData;
+                profitChart.update();
+            } else if (type === 'forecast') {
+                profitChart.destroy();
+                profitChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                        datasets: [{
+                            label: 'Actual Profit',
+                            data: [1200, 1900, 1500, 2200, 1800, 2500, 0, 0, 0, 0, 0, 0],
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: false
+                        },
+                        {
+                            label: 'Forecasted Profit',
+                            data: [1200, 1900, 1500, 2200, 1800, 2500, 2800, 3200, 3000, 3500, 4200, 4500],
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            tension: 0.3,
+                            fill: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Profit Forecast (Based on Current Trends)'
+                            }
+                        }
+                    }
+                });
+            } else {
+                profitChart.destroy();
+                profitChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Total Cost', 'Total Revenue', 'Profit'],
+                        datasets: [{
+                            label: 'Amount',
+                            data: [0, 0, 0],
+                            backgroundColor: [
+                                'rgba(239, 68, 68, 0.7)',
+                                'rgba(59, 130, 246, 0.7)',
+                                'rgba(16, 185, 129, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(239, 68, 68, 1)',
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(16, 185, 129, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            title: {
+                                display: true,
+                                text: 'Profit Analysis'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Product management
+        let products = [];
+        let productCounter = 1;
+        let suppliers = [];
+        let supplierCounter = 1;
+
+        // Calculate profit function
+        document.getElementById('calculate').addEventListener('click', calculateProfit);
+        document.getElementById('calculate-advanced').addEventListener('click', calculateProfit);
+        document.getElementById('mobile-calculate').addEventListener('click', calculateProfit);
+
+        function calculateProfit() {
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            const gst = parseFloat(document.getElementById('gst').value) || 0;
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            const shipping = parseFloat(document.getElementById('shipping').value) || 0;
+            const recurring = parseFloat(document.getElementById('recurring-costs').value) || 0;
+
+            // Apply GST and discount
+            const priceAfterDiscount = price * (1 - discount / 100);
+            const priceAfterGST = priceAfterDiscount * (1 + gst / 100);
+            
+            const totalCost = (cost * quantity) + shipping + recurring;
+            const totalRevenue = priceAfterGST * quantity;
+            const profit = totalRevenue - totalCost;
+            const profitMargin = totalRevenue > 0 ? (profit / totalRevenue) * 100 : 0;
+            const roi = totalCost > 0 ? (profit / totalCost) * 100 : 0;
+            const breakEven = cost > 0 ? Math.ceil((shipping + recurring) / (priceAfterGST - cost)) : 0;
+
+            // Update results
+            const currency = document.getElementById('currency').value;
+            const currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : '£';
+            
+            document.getElementById('total-cost').textContent = `${currencySymbol}${totalCost.toFixed(2)}`;
+            document.getElementById('total-revenue').textContent = `${currencySymbol}${totalRevenue.toFixed(2)}`;
+            document.getElementById('profit').textContent = `${currencySymbol}${profit.toFixed(2)}`;
+            document.getElementById('profit-margin').textContent = `${profitMargin.toFixed(2)}%`;
+            document.getElementById('roi').textContent = `${roi.toFixed(2)}%`;
+            document.getElementById('break-even').textContent = breakEven;
+
+            // Update dashboard
+            document.getElementById('dashboard-revenue').textContent = `${currencySymbol}${totalRevenue.toFixed(2)}`;
+            document.getElementById('dashboard-profit').textContent = `${currencySymbol}${profit.toFixed(2)}`;
+            document.getElementById('dashboard-margin').textContent = `${profitMargin.toFixed(2)}%`;
+            document.getElementById('dashboard-roi').textContent = `${roi.toFixed(2)}%`;
+
+            // Update progress bars
+            document.getElementById('revenue-progress').style.width = `${Math.min(100, totalRevenue / 10000 * 100)}%`;
+            document.getElementById('profit-progress').style.width = `${Math.min(100, profit / 5000 * 100)}%`;
+            document.getElementById('margin-progress').style.width = `${Math.min(100, profitMargin)}%`;
+            document.getElementById('roi-progress').style.width = `${Math.min(100, roi)}%`;
+
+            // Color profit based on value
+            const profitElement = document.getElementById('profit');
+            const dashboardProfit = document.getElementById('dashboard-profit');
+            if (profit >= 0) {
+                profitElement.className = 'result-value profit-positive';
+                dashboardProfit.className = 'dashboard-value profit-positive';
+            } else {
+                profitElement.className = 'result-value profit-negative';
+                dashboardProfit.className = 'dashboard-value profit-negative';
+            }
+
+            // Show results with animation
+            document.getElementById('results').classList.remove('hidden');
+            document.getElementById('results').classList.add('fade-in');
+
+            // Update chart
+            profitChart.data.datasets[0].data = [totalCost, totalRevenue, profit];
+            profitChart.update();
+
+            // Add pulse animation to results
+            document.querySelectorAll('.result-item').forEach(item => {
+                item.classList.add('pulse');
+                setTimeout(() => {
+                    item.classList.remove('pulse');
+                }, 2000);
+            });
+        }
+
+        // Target profit calculation
+        document.getElementById('calculate-target').addEventListener('click', function() {
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const targetProfit = parseFloat(document.getElementById('target-profit').value) || 0;
+            const targetType = document.getElementById('target-type').value;
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+
+            if (targetType === 'price') {
+                // Calculate required selling price
+                const requiredPrice = cost > 0 ? (cost * quantity + targetProfit) / quantity : 0;
+                document.getElementById('price').value = requiredPrice.toFixed(2);
+                calculateProfit();
+            } else {
+                // Calculate required quantity
+                const price = parseFloat(document.getElementById('price').value) || 0;
+                const requiredQuantity = price > cost ? Math.ceil(targetProfit / (price - cost)) : 0;
+                document.getElementById('quantity').value = requiredQuantity;
+                calculateProfit();
+            }
+        });
+
+        // Scenario analysis
+        document.getElementById('calculate-scenario').addEventListener('click', function() {
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            const scenarioName = document.getElementById('scenario-name').value || 'Scenario Analysis';
+            const costChange = parseFloat(document.getElementById('scenario-cost-change').value) || 0;
+            const priceChange = parseFloat(document.getElementById('scenario-price-change').value) || 0;
+            const quantityChange = parseFloat(document.getElementById('scenario-quantity-change').value) || 0;
+            const demandChange = parseFloat(document.getElementById('scenario-demand-change').value) || 0;
+
+            // Calculate scenario values
+            const newCost = cost * (1 + costChange / 100);
+            const newPrice = price * (1 + priceChange / 100);
+            const newQuantity = quantity * (1 + (quantityChange + demandChange) / 100);
+            
+            const totalCost = newCost * newQuantity;
+            const totalRevenue = newPrice * newQuantity;
+            const profit = totalRevenue - totalCost;
+            const profitMargin = totalRevenue > 0 ? (profit / totalRevenue) * 100 : 0;
+            const roi = totalCost > 0 ? (profit / totalCost) * 100 : 0;
+
+            // Update scenario results
+            const scenarioResults = document.getElementById('scenario-results');
+            const currency = document.getElementById('currency').value;
+            const currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : '£';
+            
+            const scenarioCard = document.createElement('div');
+            scenarioCard.className = 'scenario-card';
+            scenarioCard.innerHTML = `
+                <div class="scenario-title">${scenarioName}</div>
+                <div class="result-label" data-en="Profit" data-ta="லாபம்">Profit</div>
+                <div class="result-value ${profit >= 0 ? 'profit-positive' : 'profit-negative'}">${currencySymbol}${profit.toFixed(2)}</div>
+                <div class="result-label" data-en="Profit Margin" data-ta="லாப விகிதம்">Profit Margin</div>
+                <div class="result-value">${profitMargin.toFixed(2)}%</div>
+                <div class="result-label" data-en="ROI" data-ta="முதலீட்டு வருவாய்">ROI</div>
+                <div class="result-value">${roi.toFixed(2)}%</div>
+            `;
+            
+            scenarioResults.appendChild(scenarioCard);
+        });
+
+        // Add product to table
+        document.getElementById('add-product').addEventListener('click', function() {
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            const productName = document.getElementById('product-name').value || `Product ${productCounter}`;
+
+            if (cost > 0 && price > 0 && quantity > 0) {
+                const profit = (price - cost) * quantity;
+                const margin = price > 0 ? ((price - cost) / price) * 100 : 0;
+                
+                const product = {
+                    id: productCounter++,
+                    name: productName,
+                    cost: cost,
+                    price: price,
+                    quantity: quantity,
+                    profit: profit,
+                    margin: margin
+                };
+                
+                products.push(product);
+                updateProductsTable();
+                
+                // Show table if hidden
+                document.getElementById('products-table-container').classList.remove('hidden');
+            } else {
+                alert('Please enter valid values for cost, price, and quantity before adding a product.');
+            }
+        });
+
+        // Add supplier to table
+        document.getElementById('add-supplier').addEventListener('click', function() {
+            const supplierName = document.getElementById('supplier-name').value || `Supplier ${supplierCounter}`;
+            const supplierCost = parseFloat(document.getElementById('supplier-cost').value) || 0;
+            const supplierQuality = parseFloat(document.getElementById('supplier-quality').value) || 0;
+            const supplierDelivery = parseInt(document.getElementById('supplier-delivery').value) || 0;
+            const supplierMOQ = parseInt(document.getElementById('supplier-moq').value) || 0;
+
+            if (supplierName && supplierCost > 0) {
+                // Calculate supplier score (higher is better)
+                const qualityScore = supplierQuality * 20; // Max 100
+                const deliveryScore = Math.max(0, 100 - (supplierDelivery * 5)); // -5 points per day
+                const moqScore = supplierMOQ <= 100 ? 100 : Math.max(0, 100 - ((supplierMOQ - 100) / 10)); // -1 point per 10 units over 100
+                
+                const totalScore = (qualityScore + deliveryScore + moqScore) / 3;
+                
+                const supplier = {
+                    id: supplierCounter++,
+                    name: supplierName,
+                    cost: supplierCost,
+                    quality: supplierQuality,
+                    delivery: supplierDelivery,
+                    moq: supplierMOQ,
+                    score: totalScore
+                };
+                
+                suppliers.push(supplier);
+                updateSuppliersTable();
+                
+                // Show table if hidden
+                document.getElementById('supplier-table-container').classList.remove('hidden');
+            } else {
+                alert('Please enter valid values for supplier name and cost.');
+            }
+        });
+
+        // Update products table
+        function updateProductsTable() {
+            const tableBody = document.getElementById('products-table-body');
+            tableBody.innerHTML = '';
+            
+            let totalProfit = 0;
+            const currency = document.getElementById('currency').value;
+            const currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : '£';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${currencySymbol}${product.cost.toFixed(2)}</td>
+                    <td>${currencySymbol}${product.price.toFixed(2)}</td>
+                    <td>${product.quantity}</td>
+                    <td class="${product.profit >= 0 ? 'profit-positive' : 'profit-negative'}">${currencySymbol}${product.profit.toFixed(2)}</td>
+                    <td>${product.margin.toFixed(2)}%</td>
+                    <td>
+                        <button class="btn btn-danger remove-product" data-id="${product.id}" style="padding:5px 10px;font-size:0.8rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+                totalProfit += product.profit;
+            });
+            
+            // Add total row
+            const totalRow = document.createElement('tr');
+            totalRow.style.fontWeight = 'bold';
+            totalRow.innerHTML = `
+                <td colspan="4" data-en="Total Profit" data-ta="மொத்த லாபம்">Total Profit</td>
+                <td class="${totalProfit >= 0 ? 'profit-positive' : 'profit-negative'}">${currencySymbol}${totalProfit.toFixed(2)}</td>
+                <td></td>
+                <td></td>
+            `;
+            tableBody.appendChild(totalRow);
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-product').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    products = products.filter(p => p.id !== productId);
+                    updateProductsTable();
+                    
+                    if (products.length === 0) {
+                        document.getElementById('products-table-container').classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        // Update suppliers table
+        function updateSuppliersTable() {
+            const tableBody = document.getElementById('supplier-table-body');
+            tableBody.innerHTML = '';
+            
+            const currency = document.getElementById('currency').value;
+            const currencySymbol = currency === 'INR' ? '₹' : currency === 'USD' ? '$' : currency === 'EUR' ? '€' : '£';
+            
+            // Sort suppliers by score (descending)
+            suppliers.sort((a, b) => b.score - a.score);
+            
+            suppliers.forEach(supplier => {
+                const row = document.createElement('tr');
+                
+                // Create star rating
+                const fullStars = Math.floor(supplier.quality);
+                const halfStar = supplier.quality % 1 >= 0.5;
+                const emptyStars = 5 - fullStars - (halfStar ? 1 : 0);
+                
+                let stars = '';
+                for (let i = 0; i < fullStars; i++) {
+                    stars += '★';
+                }
+                if (halfStar) {
+                    stars += '½';
+                }
+                for (let i = 0; i < emptyStars; i++) {
+                    stars += '☆';
+                }
+                
+                row.innerHTML = `
+                    <td>${supplier.name}</td>
+                    <td>${currencySymbol}${supplier.cost.toFixed(2)}</td>
+                    <td>${stars}</td>
+                    <td>${supplier.delivery} days</td>
+                    <td>${supplier.moq}</td>
+                    <td>${supplier.score.toFixed(1)}</td>
+                    <td>
+                        <button class="btn btn-danger remove-supplier" data-id="${supplier.id}" style="padding:5px 10px;font-size:0.8rem;">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-supplier').forEach(button => {
+                button.addEventListener('click', function() {
+                    const supplierId = parseInt(this.getAttribute('data-id'));
+                    suppliers = suppliers.filter(s => s.id !== supplierId);
+                    updateSuppliersTable();
+                    
+                    if (suppliers.length === 0) {
+                        document.getElementById('supplier-table-container').classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        // Voice input functionality
+        document.querySelectorAll('.voice-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const targetInput = document.getElementById(targetId);
+                
+                // Check if browser supports speech recognition
+                if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                    alert('Speech recognition is not supported in your browser. Please use Chrome or Edge.');
+                    return;
+                }
+                
+                const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+                recognition.lang = document.getElementById('lang-en').classList.contains('active') ? 'en-US' : 'ta-IN';
+                recognition.interimResults = false;
+                
+                this.classList.add('listening');
+                
+                recognition.start();
+                
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    targetInput.value = transcript;
+                    button.classList.remove('listening');
+                };
+                
+                recognition.onerror = function() {
+                    button.classList.remove('listening');
+                };
+                
+                recognition.onend = function() {
+                    button.classList.remove('listening');
+                };
+            });
+        });
+
+        // Save calculation
+        document.getElementById('save-calculation').addEventListener('click', function() {
+            const cost = parseFloat(document.getElementById('cost').value) || 0;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const quantity = parseInt(document.getElementById('quantity').value) || 0;
+            
+            if (cost > 0 && price > 0 && quantity > 0) {
+                // Create a simple alert for demo purposes
+                const alert = document.createElement('div');
+                alert.className = 'alert alert-success fade-in';
+                alert.innerHTML = `
+                    <i class="fas fa-check-circle"></i>
+                    <span data-en="Calculation saved successfully!" data-ta="கணக்கீடு வெற்றிகரமாக சேமிக்கப்பட்டது!">Calculation saved successfully!</span>
+                `;
+                
+                document.querySelector('.card').insertBefore(alert, document.querySelector('.card-title').nextSibling);
+                
+                setTimeout(() => {
+                    alert.remove();
+                }, 3000);
+            } else {
+                alert('Please complete a calculation before saving.');
+            }
+        });
+
+        // Download CSV
+        document.getElementById('download-csv').addEventListener('click', function() {
+            if (products.length === 0) {
+                alert('No products to download.');
+                return;
+            }
+            
+            let csvContent = "Product,Cost,Price,Quantity,Profit,Margin\n";
+            
+            products.forEach(product => {
+                csvContent += `${product.name},${product.cost},${product.price},${product.quantity},${product.profit},${product.margin}\n`;
+            });
+            
+            // Calculate totals
+            const totalCost = products.reduce((sum, p) => sum + (p.cost * p.quantity), 0);
+            const totalRevenue = products.reduce((sum, p) => sum + (p.price * p.quantity), 0);
+            const totalProfit = products.reduce((sum, p) => sum + p.profit, 0);
+            const avgMargin = totalRevenue > 0 ? (totalProfit / totalRevenue) * 100 : 0;
+            
+            csvContent += `TOTAL,${totalCost},${totalRevenue},,${totalProfit},${avgMargin.toFixed(2)}\n`;
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'profit_analysis.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // Share results
+        document.getElementById('share-results').addEventListener('click', function() {
+            const profit = document.getElementById('profit').textContent;
+            const margin = document.getElementById('profit-margin').textContent;
+            const roi = document.getElementById('roi').textContent;
+            
+            const shareText = `Check out my profit analysis: Profit ${profit}, Margin ${margin}, ROI ${roi}. Calculated with GetsFly Forecast.`;
+            const shareUrl = window.location.href;
+            
+            // For demo purposes, we'll just show an alert
+            alert(`Share this text: "${shareText}"\n\nURL: ${shareUrl}\n\nIn a real app, this would open sharing options for WhatsApp, Email, etc.`);
+        });
+
+        // Initialize with hidden results and tables
+        document.getElementById('results').classList.add('hidden');
+        document.getElementById('products-table-container').classList.add('hidden');
+        document.getElementById('supplier-table-container').classList.add('hidden');
+    </script>
+</body>
+</html>
